@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LibraryK - KEC Library Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f0e; --surface: #151918; --card: #1a1f1d; --border: #2a3330;
+      --gold: #c9a84c; --gold-light: #e8c97a; --green: #3ddc84; --red: #ff5c5c;
+      --text: #e8e4d9; --muted: #7a8a85;
+      --font-display: 'Playfair Display', serif; --font-body: 'DM Sans', sans-serif;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+    .header { background: linear-gradient(135deg,#0d1210,#111a16); border-bottom: 1px solid var(--border); padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; }
+    .header-logo { display: flex; align-items: center; gap: 14px; }
+    .logo-icon { width:52px;height:52px;background:linear-gradient(135deg,var(--gold),#8a6a20);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:#0d0f0e;box-shadow:0 4px 15px rgba(201,168,76,0.3); }
+    .header h1 { font-family:var(--font-display);font-size:1.8rem;color:var(--gold-light); }
+    .header p { font-size:0.8rem;color:var(--muted);margin-top:2px; }
+    .status-dot { display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--green); }
+    .dot { width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+    .tabs { display:flex;padding:24px 40px 0;gap:4px;border-bottom:1px solid var(--border); }
+    .tab { padding:10px 28px;border:none;background:transparent;font-family:var(--font-body);font-size:0.95rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s; }
+    .tab:hover { color:var(--text); }
+    .tab.active { color:var(--gold-light);border-bottom-color:var(--gold); }
+    .main { padding:32px 40px;max-width:1100px;margin:0 auto; }
+    .stats { display:flex;gap:16px;margin-bottom:32px; }
+    .stat-card { flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px; }
+    .stat-label { font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px; }
+    .stat-value { font-family:var(--font-display);font-size:2rem;color:var(--gold-light);margin-top:6px; }
+    .section { display:grid;grid-template-columns:1fr 2fr;gap:24px; }
+    .form-card { background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;height:fit-content; }
+    .form-title { font-family:var(--font-display);font-size:1.1rem;color:var(--gold-light);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border); }
+    .form-group { margin-bottom:14px; }
+    .form-group label { display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px; }
+    .form-group input, .form-group select { width:100%;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:0.9rem;outline:none;transition:border-color 0.2s; }
+    .form-group input:focus, .form-group select:focus { border-color:var(--gold); }
+    .form-group select option { background:var(--card); }
+    .btn-submit { width:100%;padding:12px;background:linear-gradient(135deg,var(--gold),#8a6a20);color:#0d0f0e;font-weight:700;font-family:var(--font-body);font-size:0.95rem;border:none;border-radius:8px;cursor:pointer;transition:opacity 0.2s;margin-top:6px; }
+    .btn-submit:hover { opacity:0.88; }
+    .btn-submit:disabled { opacity:0.5;cursor:not-allowed; }
+    .table-card { background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden; }
+    .table-header { padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+    .table-title { font-family:var(--font-display);font-size:1.1rem;color:var(--gold-light); }
+    .badge { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 12px;font-size:0.78rem;color:var(--muted); }
+    table { width:100%;border-collapse:collapse; }
+    th { padding:12px 16px;text-align:left;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;background:var(--surface);border-bottom:1px solid var(--border); }
+    td { padding:14px 16px;border-bottom:1px solid #1f2825;font-size:0.88rem; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#1e2420; }
+    .btn-delete { padding:5px 14px;background:transparent;border:1px solid #3a2020;color:var(--red);border-radius:6px;cursor:pointer;font-size:0.8rem;font-family:var(--font-body);transition:all 0.2s; }
+    .btn-delete:hover { background:#2a1010;border-color:var(--red); }
+    .genre-tag { background:#1e2820;border:1px solid #2a3830;color:var(--green);border-radius:4px;padding:2px 8px;font-size:0.78rem; }
+    .empty { text-align:center;padding:40px;color:var(--muted);font-size:0.9rem; }
+    .toast { position:fixed;bottom:30px;right:30px;background:var(--card);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:10px;padding:14px 20px;font-size:0.88rem;box-shadow:0 8px 30px rgba(0,0,0,0.4);animation:slideIn 0.3s ease;z-index:999; }
+    .toast.error { border-left-color:var(--red); }
+    @keyframes slideIn { from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1} }
+    .loading { text-align:center;padding:30px;color:var(--muted); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API = 'http://localhost:5000/api';
+
+function App() {
+  const [tab, setTab] = React.useState('books');
+  const [toast, setToast] = React.useState(null);
+  const showToast = (msg, type='success') => { setToast({msg,type}); setTimeout(()=>setToast(null),3000); };
+  return (
+    <div>
+      <header className="header">
+        <div className="header-logo">
+          <div className="logo-icon">K</div>
+          <div><h1>LibraryK</h1><p>KEC Library Management System</p></div>
+        </div>
+        <div className="status-dot"><div className="dot"></div>Oracle DB Connected</div>
+      </header>
+      <div className="tabs">
+        <button className={`tab ${tab==='books'?'active':''}`} onClick={()=>setTab('books')}>📖 Books</button>
+        <button className={`tab ${tab==='members'?'active':''}`} onClick={()=>setTab('members')}>👥 Members</button>
+      </div>
+      <div className="main">
+        {tab==='books' && <BooksSection showToast={showToast}/>}
+        {tab==='members' && <MembersSection showToast={showToast}/>}
+      </div>
+      {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
+    </div>
+  );
+}
+
+function BooksSection({showToast}) {
+  const [books,setBooks]=React.useState([]);
+  const [loading,setLoading]=React.useState(true);
+  const [form,setForm]=React.useState({title:'',author:'',genre:'Fiction',quantity:1});
+  const [adding,setAdding]=React.useState(false);
+  const fetchBooks=async()=>{
+    try{
+      const res=await fetch(`${API}/books`);
+      const data=await res.json();
+      setBooks(Array.isArray(data)?data:[]);
+    }catch{showToast('Cannot connect to server!','error');}
+    finally{setLoading(false);}
+  };
+  React.useEffect(()=>{fetchBooks();},[]);
+  const addBook=async()=>{
+    if(!form.title||!form.author)return showToast('Title & Author required!','error');
+    setAdding(true);
+    try{
+      const res=await fetch(`${API}/books`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+      const data=await res.json();
+      showToast(data.message||'Book added!');
+      setForm({title:'',author:'',genre:'Fiction',quantity:1});
+      fetchBooks();
+    }catch{showToast('Failed to add book','error');}
+    finally{setAdding(false);}
+  };
+  const deleteBook=async(id,title)=>{
+    if(!confirm(`Delete "${title}"?`))return;
+    try{await fetch(`${API}/books/${id}`,{method:'DELETE'});showToast('Book deleted!');fetchBooks();}
+    catch{showToast('Failed to delete','error');}
+  };
+  return(
+    <div>
+      <div className="stats">
+        <div className="stat-card"><div className="stat-label">Total Books</div><div className="stat-value">{books.length}</div></div>
+        <div className="stat-card"><div className="stat-label">Total Copies</div><div className="stat-value">{books.reduce((s,b)=>s+(b.QUANTITY||0),0)}</div></div>
+        <div className="stat-card"><div className="stat-label">Available</div><div className="stat-value">{books.reduce((s,b)=>s+(b.AVAILABLE||0),0)}</div></div>
+      </div>
+      <div className="section">
+        <div className="form-card">
+          <div className="form-title">➕ Add New Book</div>
+          <div className="form-group"><label>Title *</label><input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Book title"/></div>
+          <div className="form-group"><label>Author *</label><input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Author name"/></div>
+          <div className="form-group"><label>Genre</label>
+            <select value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}>
+              {['Fiction','Technology','Self Help','Finance','Science','History','General'].map(g=><option key={g}>{g}</option>)}
+            </select>
+          </div>
+          <div className="form-group"><label>Quantity</label><input type="number" min="1" value={form.quantity} onChange={e=>setForm({...form,quantity:parseInt(e.target.value)})}/></div>
+          <button className="btn-submit" onClick={addBook} disabled={adding}>{adding?'Adding...':'Add Book'}</button>
+        </div>
+        <div className="table-card">
+          <div className="table-header"><div className="table-title">All Books</div><div className="badge">{books.length} records</div></div>
+          {loading?<div className="loading">Loading...</div>:books.length===0?<div className="empty">No books found!</div>:
+          <table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Genre</th><th>Qty</th><th>Action</th></tr></thead>
+          <tbody>{books.map(b=>(
+            <tr key={b.BOOK_ID}>
+              <td style={{color:'var(--muted)'}}>#{b.BOOK_ID}</td>
+              <td style={{fontWeight:500}}>{b.TITLE}</td>
+              <td>{b.AUTHOR}</td>
+              <td><span className="genre-tag">{b.GENRE}</span></td>
+              <td>{b.AVAILABLE}/{b.QUANTITY}</td>
+              <td><button className="btn-delete" onClick={()=>deleteBook(b.BOOK_ID,b.TITLE)}>Delete</button></td>
+            </tr>
+          ))}</tbody></table>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MembersSection({showToast}) {
+  const [members,setMembers]=React.useState([]);
+  const [loading,setLoading]=React.useState(true);
+  const [form,setForm]=React.useState({name:'',email:'',phone:''});
+  const [adding,setAdding]=React.useState(false);
+  const fetchMembers=async()=>{
+    try{
+      const res=await fetch(`${API}/members`);
+      const data=await res.json();
+      setMembers(Array.isArray(data)?data:[]);
+    }catch{showToast('Cannot connect to server!','error');}
+    finally{setLoading(false);}
+  };
+  React.useEffect(()=>{fetchMembers();},[]);
+  const addMember=async()=>{
+    if(!form.name||!form.email)return showToast('Name & Email required!','error');
+    setAdding(true);
+    try{
+      const res=await fetch(`${API}/members`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+      const data=await res.json();
+      showToast(data.message||'Member added!');
+      setForm({name:'',email:'',phone:''});
+      fetchMembers();
+    }catch{showToast('Failed to add member','error');}
+    finally{setAdding(false);}
+  };
+  const deleteMember=async(id,name)=>{
+    if(!confirm(`Delete "${name}"?`))return;
+    try{await fetch(`${API}/members/${id}`,{method:'DELETE'});showToast('Member deleted!');fetchMembers();}
+    catch{showToast('Failed to delete','error');}
+  };
+  return(
+    <div>
+      <div className="stats">
+        <div className="stat-card"><div className="stat-label">Total Members</div><div className="stat-value">{members.length}</div></div>
+      </div>
+      <div className="section">
+        <div className="form-card">
+          <div className="form-title">➕ Add New Member</div>
+          <div className="form-group"><label>Name *</label><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Member name"/></div>
+          <div className="form-group"><label>Email *</label><input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="Email address"/></div>
+          <div className="form-group"><label>Phone</label><input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Phone number"/></div>
+          <button className="btn-submit" onClick={addMember} disabled={adding}>{adding?'Adding...':'Add Member'}</button>
+        </div>
+        <div className="table-card">
+          <div className="table-header"><div className="table-title">All Members</div><div className="badge">{members.length} records</div></div>
+          {loading?<div className="loading">Loading...</div>:members.length===0?<div className="empty">No members found!</div>:
+          <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>{members.map(m=>(
+            <tr key={m.MEMBER_ID}>
+              <td style={{color:'var(--muted)'}}>#{m.MEMBER_ID}</td>
+              <td style={{fontWeight:500}}>{m.NAME}</td>
+              <td>{m.EMAIL}</td>
+              <td>{m.PHONE||'—'}</td>
+              <td style={{color:'var(--muted)',fontSize:'0.82rem'}}>{m.JOINED_ON}</td>
+              <td><button className="btn-delete" onClick={()=>deleteMember(m.MEMBER_ID,m.NAME)}>Delete</button></td>
+            </tr>
+          ))}</tbody></table>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
